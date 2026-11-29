@@ -1,46 +1,29 @@
-# Porting Geometry Dash Advance to Nintendo DS
+# Geometry Dash Advance → Nintendo DS
 
-This branch is the Nintendo DS porting workspace. The upstream reference is
-[Geometry Dash Advance](https://github.com/AleFunky/geometry_dash_advance), supplied
-as the 0.9 beta source archive.
-
-## Source audit
-
-The supplied archive identifies itself as a Game Boy Advance demake. Its
-`Makefile` targets the GBA (ARM7TDMI), links `libgba`, `libtonc`, and `mm`,
-and uses GBA-specific graphics, input, memory, and save routines. Those parts
-must not be copied unchanged into a Nintendo DS build.
-
-The upstream project is written primarily in C and its build file includes
-`audio/*.xm`, `audio/*.s3m`, and `audio/Sfx/*.wav` through Maxmod's
-`mmutil` tool. This is a useful audio-pipeline reference, but the DS port
-must use the Nintendo DS Maxmod/libnds integration and be tested separately.
+This branch is the DS porting workspace. The supplied Geometry Dash Advance
+0.9 beta archive is a GBA project: its original build targets GBA hardware and
+uses GBA-specific libraries and APIs. Its gameplay code is a reference, not a
+drop-in Nintendo DS source tree.
 
 ## Porting rules
+- Keep the Nintendo DS target on devkitPro, devkitARM and libnds.
+- Port gameplay systems incrementally; replace GBA-specific calls with DS APIs.
+- Preserve upstream MIT notices for source actually derived from upstream.
+- Treat graphics, music, samples, fonts and level data as separate assets.
+  The code license does not automatically clear third-party assets.
 
-1. Keep this repository's Nintendo DS target and its devkitPro/libnds build.
-2. Port gameplay systems in small, testable units; replace GBA-specific APIs
-   with libnds equivalents rather than carrying over GBA registers or libraries.
-3. Preserve upstream copyright and license notices in files derived from
-   Geometry Dash Advance. See `LICENSE-GDA-MIT`.
-4. Treat art, music, samples, fonts, and level data as separate assets. The
-   MIT code license does not automatically grant rights to every third-party
-   asset listed in the upstream archive. Replace assets unless their
-   individual permissions are verified.
-5. Keep attribution and a per-asset license/credit record.
+## Current DS implementation
+- `include/player.h`, `source/player.cpp`: player state, gravity and jump.
+- `include/level.h`, `source/level.cpp`: test-level obstacle definitions.
+- `source/main.cpp`: DS input, bitmap rendering, scrolling and collisions.
 
-## Port milestones
+These are newly written DS-side modules using the same general game concepts;
+the upstream GBA source has not yet been imported.
 
-- [x] Create an isolated porting branch.
-- [x] Record the upstream architecture and licensing boundaries.
-- [ ] Replace the prototype's monolithic gameplay loop with portable gameplay modules.
-- [ ] Port player physics and collision to libnds.
-- [ ] Integrate the DS Maxmod soundbank pipeline for XM music and WAV effects.
-- [ ] Port menus, level loading, and save handling.
-- [ ] Build and test the ROM in an emulator, then on hardware.
-
-## Current status
-
-No upstream gameplay source or third-party assets have been imported yet. The
-existing DS prototype remains intact on this branch while the port structure
-is prepared.
+## Next milestones
+- [x] Isolated porting branch and licensing boundaries.
+- [x] Modular player physics and test-level data.
+- [ ] Build with devkitPro/libnds and resolve compiler/linker issues.
+- [ ] Test collision edge cases and frame pacing.
+- [ ] Integrate Nintendo DS Maxmod and a cleared XM test module.
+- [ ] Port more game modes, level loading, menus and save handling.
