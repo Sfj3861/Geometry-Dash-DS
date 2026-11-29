@@ -13,7 +13,7 @@ CXXFLAGS := $(CFLAGS) -fno-exceptions -fno-rtti
 LDFLAGS :=
 export DEVKITPRO
 export DEVKITARM
-include $(DEVKITPRO)/libnds/Makefile
+include $(DEVKITPRO)/libnds/Makefile.nds
 all: $(TARGET).nds
 clean:
 	rm -rf $(BUILD) $(TARGET).nds $(TARGET).elf $(TARGET).map
