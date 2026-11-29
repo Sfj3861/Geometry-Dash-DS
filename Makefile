@@ -1,19 +1,59 @@
-# Nintendo DS homebrew build (devkitPro / libnds)
+# Nintendo DS homebrew build using the official devkitPro ds_rules.
 .SUFFIXES:
-.PHONY: all clean
+
+ifeq ($(strip $(DEVKITARM)),)
+$(error "Please set DEVKITARM to your devkitARM installation")
+endif
+
+include $(DEVKITARM)/ds_rules
+
 TARGET := GeometryDashDS
 BUILD := build
 SOURCES := source
-INCLUDES := include
+INCLUDES := include build
+
+ARCH := -march=armv5te -mtune=arm946e-s -mthumb
+CFLAGS := -g -Wall -O2 -ffunction-sections -fdata-sections $(ARCH)
+CFLAGS += $(INCLUDE) -DARM9
+CXXFLAGS := $(CFLAGS) -fno-rtti -fno-exceptions
+ASFLAGS := -g $(ARCH)
+LDFLAGS = -specs=ds_arm9.specs -g $(ARCH) -Wl,-Map,$(notdir $*.map)
+
+LIBS := -lnds9
+LIBDIRS := $(LIBNDS)
+
+ifneq ($(BUILD),$(notdir $(CURDIR)))
+export OUTPUT := $(CURDIR)/$(TARGET)
+export VPATH := $(foreach dir,$(SOURCES),$(CURDIR)/$(dir))
+export DEPSDIR := $(CURDIR)/$(BUILD)
+
 CFILES := $(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.c)))
 CPPFILES := $(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.cpp)))
-OFILES := $(CFILES:.c=.o) $(CPPFILES:.cpp=.o)
-CFLAGS := -O2 -Wall -Wextra -mcpu=arm9 -mtune=arm9tdmi -fomit-frame-pointer -I$(INCLUDES)
-CXXFLAGS := $(CFLAGS) -fno-exceptions -fno-rtti
-LDFLAGS :=
-export DEVKITPRO
-export DEVKITARM
-include $(DEVKITPRO)/libnds/Makefile.nds
-all: $(TARGET).nds
+SFILES := $(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.s)))
+BINFILES := $(foreach dir,$(SOURCES),$(notdir $(wildcard $(dir)/*.bin)))
+
+ifeq ($(strip $(CPPFILES)),)
+export LD := $(CC)
+else
+export LD := $(CXX)
+endif
+
+export OFILES := $(BINFILES:.bin=.o) $(CPPFILES:.cpp=.o) $(CFILES:.c=.o) $(SFILES:.s=.o)
+export INCLUDE := $(foreach dir,$(INCLUDES),-I$(CURDIR)/$(dir)) $(foreach dir,$(LIBDIRS),-I$(dir)/include) -I$(CURDIR)/$(BUILD)
+export LIBPATHS := $(foreach dir,$(LIBDIRS),-L$(dir)/lib)
+
+.PHONY: all clean
+all: $(BUILD)
+
+$(BUILD):
+	@mkdir -p $@
+	@$(MAKE) --no-print-directory -C $(BUILD) -f $(CURDIR)/Makefile
+
 clean:
-	rm -rf $(BUILD) $(TARGET).nds $(TARGET).elf $(TARGET).map
+	rm -rf $(BUILD) $(TARGET).elf $(TARGET).nds $(TARGET).ds.gba $(TARGET).map
+else
+DEPENDS := $(OFILES:.o=.d)
+$(OUTPUT).nds: $(OUTPUT).elf
+$(OUTPUT).elf: $(OFILES)
+-include $(DEPENDS)
+endif
