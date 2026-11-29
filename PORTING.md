@@ -20,6 +20,11 @@ drop-in Nintendo DS source tree.
 These are newly written DS-side modules using the same general game concepts;
 the upstream GBA source has not yet been imported.
 
+## Build
+The GitHub Actions workflow builds the `GeometryDashDS.nds` ROM on pushes,
+pull requests and manual workflow dispatch. The ROM is published as the
+`GeometryDashDS-nds` workflow artifact when the build succeeds.
+
 ## Next milestones
 - [x] Isolated porting branch and licensing boundaries.
 - [x] Modular player physics and test-level data.
