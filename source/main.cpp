@@ -74,8 +74,10 @@ void renderGame() {
 }
 int main() {
     videoSetMode(MODE_5_2D); vramSetBankA(VRAM_A_MAIN_BG);
-    bgInit(2,BgType_Bmp16,BgSize_B16_256x256,0,0);
-    framebuffer=static_cast<u16*>(bgGetGfxPtr(2));
+    int bg = bgInit(2, BgType_Bmp16, BgSize_B16_256x256, 0, 0);
+    bgSetPriority(bg, 0);
+    bgShow(bg);
+    framebuffer = static_cast<u16*>(bgGetGfxPtr(bg));
     resetGame();
     while(true){updateGame();renderGame();}
     return 0;
